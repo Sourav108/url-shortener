@@ -65,6 +65,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return problem;
 	}
 
+	@ExceptionHandler(ShortUrlNotFoundException.class)
+	public ProblemDetail handleShortUrlNotFound(ShortUrlNotFoundException ex) {
+		log.debug("Short URL not found: {}", ex.getMessage());
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
+				"No short URL exists for this code.");
+		problem.setTitle("Short URL not found");
+		return problem;
+	}
+
 	@ExceptionHandler(Exception.class)
 	public ProblemDetail handleUnexpected(Exception ex) {
 		log.error("Unhandled exception", ex);

@@ -78,6 +78,24 @@ class GlobalExceptionHandlerTest {
 	}
 
 	@Test
+	void shortUrlNotFoundReturns404WithoutExceptionMessage() throws Exception {
+		mockMvc.perform(get("/test/missing"))
+				.andExpect(status().isNotFound())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.status").value(404))
+				.andExpect(jsonPath("$.title").value("Short URL not found"))
+				.andExpect(jsonPath("$.detail").value("No short URL exists for this code."))
+				.andExpect(content().string(not(containsString(SECRET))));
+	}
+
+	@Test
+	void shortUrlNotFoundIsNotLoggedAsError(CapturedOutput output) throws Exception {
+		mockMvc.perform(get("/test/missing")).andExpect(status().isNotFound());
+
+		assertThat(output).doesNotContain("ERROR").doesNotContain("Unhandled exception");
+	}
+
+	@Test
 	void unexpectedExceptionReturnsGeneric500AndLogsStackTrace(CapturedOutput output) throws Exception {
 		mockMvc.perform(get("/test/boom"))
 				.andExpect(status().isInternalServerError())
@@ -123,6 +141,11 @@ class GlobalExceptionHandlerTest {
 		@GetMapping("/test/exhausted")
 		String exhausted() {
 			throw new ShortCodeGenerationException(SECRET);
+		}
+
+		@GetMapping("/test/missing")
+		String missing() {
+			throw new ShortUrlNotFoundException(SECRET);
 		}
 
 		@GetMapping("/test/boom")
