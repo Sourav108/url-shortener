@@ -21,6 +21,7 @@ import com.sourav.url_shortener.TestcontainersConfiguration;
 import com.sourav.url_shortener.dto.ShortenUrlResponse;
 import com.sourav.url_shortener.entity.ShortUrl;
 import com.sourav.url_shortener.exception.ShortCodeGenerationException;
+import com.sourav.url_shortener.exception.ShortUrlNotFoundException;
 import com.sourav.url_shortener.repository.ShortUrlRepository;
 
 @SpringBootTest
@@ -98,6 +99,41 @@ class UrlShortenerServiceIT {
 
 		verify(generator, times(1)).generate();
 		assertThat(repository.count()).isZero();
+	}
+
+	@Test
+	void resolveReturnsOriginalUrl() {
+		repository.saveAndFlush(new ShortUrl("abc1234", URL));
+
+		assertThat(service.resolve("abc1234")).isEqualTo(URL);
+	}
+
+	@Test
+	void resolveUnknownCodeThrowsNotFound() {
+		assertThatThrownBy(() -> service.resolve("nope123"))
+				.isInstanceOf(ShortUrlNotFoundException.class)
+				.hasMessageContaining("nope123");
+	}
+
+	@Test
+	void resolveIsCaseSensitive() {
+		repository.saveAndFlush(new ShortUrl("abcdefg", URL));
+
+		assertThatThrownBy(() -> service.resolve("ABCDEFG"))
+				.isInstanceOf(ShortUrlNotFoundException.class)
+				.message().doesNotContain(URL);
+		assertThat(service.resolve("abcdefg")).isEqualTo(URL);
+	}
+
+	@Test
+	void resolveDoesNotLogOriginalUrl(CapturedOutput output) {
+		repository.saveAndFlush(new ShortUrl("abc1234", URL));
+
+		service.resolve("abc1234");
+		assertThatThrownBy(() -> service.resolve("missing"))
+				.isInstanceOf(ShortUrlNotFoundException.class);
+
+		assertThat(output).doesNotContain(URL).doesNotContain("secret-token");
 	}
 
 }

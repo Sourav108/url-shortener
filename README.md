@@ -35,6 +35,11 @@ export SPRING_DATASOURCE_PASSWORD=<password>
 
 Don't commit credentials to the repository.
 
+## API
+
+- `POST /api/v1/urls` with body `{"url": "https://..."}` creates a short URL and returns `201` with `{"shortCode": "...", "url": "..."}`.
+- `GET /{code}` redirects with `302` to the original URL. An unknown code returns `404` as `application/problem+json`. Codes are 7 alphanumeric characters (`[0-9A-Za-z]`) and are case-sensitive.
+
 ## Project status
 
-Early stage: the project scaffold is in place and the shortening features are still to be built.
+Shortening (`POST /api/v1/urls`) and redirect (`GET /{code}`) are implemented.

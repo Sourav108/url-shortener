@@ -11,12 +11,16 @@ import org.springframework.stereotype.Service;
 import com.sourav.url_shortener.dto.ShortenUrlResponse;
 import com.sourav.url_shortener.entity.ShortUrl;
 import com.sourav.url_shortener.exception.ShortCodeGenerationException;
+import com.sourav.url_shortener.exception.ShortUrlNotFoundException;
 import com.sourav.url_shortener.repository.ShortUrlRepository;
 
 /**
- * Creates short URLs. Deliberately not {@code @Transactional}: each
- * {@code saveAndFlush} runs in its own transaction so a short-code collision
- * can be retried with a fresh code.
+ * Creates short URLs and resolves short codes back to their original URLs.
+ * Deliberately not {@code @Transactional}: each {@code saveAndFlush} runs in
+ * its own transaction so a short-code collision can be retried with a fresh
+ * code, and {@link #resolve(String)} is a single read.
+ * <p>
+ * Original URLs are never logged, since they may carry tokens or other secrets.
  */
 @Service
 public class UrlShortenerService {
@@ -55,6 +59,16 @@ public class UrlShortenerService {
 		}
 		throw new ShortCodeGenerationException(
 				"Could not generate a unique short code after " + MAX_ATTEMPTS + " attempts", lastCollision);
+	}
+
+	/**
+	 * Returns the original URL for {@code code}. Matching is case-sensitive.
+	 * @throws ShortUrlNotFoundException if no short URL exists for the code
+	 */
+	public String resolve(String code) {
+		return repository.findByShortCode(code)
+				.map(ShortUrl::getOriginalUrl)
+				.orElseThrow(() -> new ShortUrlNotFoundException("No short URL for code " + code));
 	}
 
 	private static boolean isShortCodeCollision(DataIntegrityViolationException ex) {
