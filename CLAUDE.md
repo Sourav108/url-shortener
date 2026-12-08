@@ -26,3 +26,9 @@ A URL shortener service written in Java 21 with Spring Boot 4.2, Spring Data JPA
 - Validate request DTOs with Jakarta Bean Validation annotations and `@Valid`.
 - Never commit credentials. Supply datasource settings through environment variables or an untracked local profile.
 - Add or update tests alongside behavior changes. Note that `contextLoads` needs a reachable datasource.
+
+## Agent workflow
+
+Work on an issue runs through the subagents in `.claude/agents/`: planner → coder (one task at a time) → tester → reviewer → PR.
+
+- Before any code is written, the planner's task list is posted as a comment on the GitHub issue (`gh issue comment <n>`). Coding starts only after the plan is on the issue.
