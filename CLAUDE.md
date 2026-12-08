@@ -19,7 +19,8 @@ A URL shortener service written in Java 21 with Spring Boot 4.2, Spring Data JPA
 ./gradlew bootRun               # run the app
 ```
 
-## Conventio
+## Conventions
+
 - Put new code under `com.sourav.url_shortener`, with subpackages by layer (e.g. `controller`, `service`, `repository`, `model`/`entity`, `dto`).
 - Use constructor injection, not field injection.
 - Validate request DTOs with Jakarta Bean Validation annotations and `@Valid`.
