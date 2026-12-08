@@ -58,4 +58,16 @@ class ShortUrlRepositoryTest {
 		assertThat(repository.findByShortCode("AbCdEfG")).isEmpty();
 	}
 
+	@Test
+	void mixedCaseCodesAreStoredAsDistinctCodes() {
+		repository.saveAndFlush(new ShortUrl("aB3dE9x", "https://example.com/mixed"));
+		repository.saveAndFlush(new ShortUrl("AB3DE9X", "https://example.com/upper"));
+
+		assertThat(repository.count()).isEqualTo(2);
+		assertThat(repository.findByShortCode("aB3dE9x"))
+				.map(ShortUrl::getOriginalUrl).hasValue("https://example.com/mixed");
+		assertThat(repository.findByShortCode("AB3DE9X"))
+				.map(ShortUrl::getOriginalUrl).hasValue("https://example.com/upper");
+	}
+
 }

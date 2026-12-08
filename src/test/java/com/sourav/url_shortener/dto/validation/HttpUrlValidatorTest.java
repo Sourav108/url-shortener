@@ -51,6 +51,26 @@ class HttpUrlValidatorTest {
 	}
 
 	@Test
+	void rejectsUserinfoThatDisguisesTheRealHost() {
+		assertThat(validator.isValid("https://google.com@evil.com/", null)).isFalse();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+			"https://user:pass@example.com/",
+			"https://user@example.com/",
+			"https://@example.com/",
+			"http://a%40b@example.com/" })
+	void rejectsAnyUserinfoComponent(String url) {
+		assertThat(validator.isValid(url, null)).isFalse();
+	}
+
+	@Test
+	void acceptsAtSignOutsideTheAuthority() {
+		assertThat(validator.isValid("https://example.com/users/@alice?ref=a@b", null)).isTrue();
+	}
+
+	@Test
 	void nullIsValidSoNotBlankOwnsRequiredness() {
 		assertThat(validator.isValid(null, null)).isTrue();
 	}

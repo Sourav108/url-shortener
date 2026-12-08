@@ -36,9 +36,25 @@ class FlywayMigrationIT {
 
 		Map<String, Object> shortCode = columns.get(1);
 		assertThat(shortCode.get("type")).isEqualTo("varchar(7)");
-		assertThat(shortCode.get("collation")).isEqualTo("ascii_bin");
+		assertThat(shortCode.get("collation")).isEqualTo("utf8mb4_bin");
 		assertThat(columns.get(2).get("type")).isEqualTo("varchar(2048)");
 		assertThat(columns.get(3).get("type")).isEqualTo("timestamp(6)");
+	}
+
+	@Test
+	void tableAndUrlColumnUseUtf8mb4() {
+		String tableCollation = jdbcTemplate.queryForObject("""
+				SELECT table_collation FROM information_schema.tables
+				WHERE table_schema = DATABASE() AND table_name = 'short_url'
+				""", String.class);
+		String urlCharset = jdbcTemplate.queryForObject("""
+				SELECT character_set_name FROM information_schema.columns
+				WHERE table_schema = DATABASE() AND table_name = 'short_url'
+				  AND column_name = 'original_url'
+				""", String.class);
+
+		assertThat(tableCollation).startsWith("utf8mb4_");
+		assertThat(urlCharset).isEqualTo("utf8mb4");
 	}
 
 	@Test
