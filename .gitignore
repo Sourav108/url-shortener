@@ -1,11 +1,35 @@
-HELP.md
-.gradle
+### Gradle ###
+.gradle/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-### STS ###
+### Java ###
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+
+### Environment / secrets ###
+.env
+.env.*
+!.env.example
+*.local.yaml
+*.local.yml
+*.local.properties
+application-local.*
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### Eclipse / STS ###
 .apt_generated
 .classpath
 .factorypath
@@ -17,15 +41,6 @@ bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
@@ -35,3 +50,13 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### Spring Boot ###
+HELP.md
+
+### Claude Code (personal settings) ###
+.claude/settings.local.json

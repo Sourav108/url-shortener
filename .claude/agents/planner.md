@@ -12,6 +12,10 @@ When invoked:
 1. Read the issue text you were given.
 2. Explore the existing code to see what already exists.
 3. Produce an ordered task list.
+4. Post the plan as a comment on the issue with
+   `gh issue comment <number> --body-file <file>`, writing the file to a
+   temporary location outside the repo. Do this before any code is written.
+   Include the link to the posted comment in your report.
 
 Each task names the exact files to create or change, the layer it belongs to
 (controller, service, repository, entity, dto, exception, config), and the
